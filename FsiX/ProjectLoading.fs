@@ -38,23 +38,6 @@ let loadSolution (logger: ILogger) (args: Arguments list) =
       match args |> List.choose (function | Proj p -> Some p | _ -> None) with
       | [] -> Directory.EnumerateFiles directory |> Seq.filter (fun s -> s.EndsWith ".fsproj") |> Seq.toList
       | s -> s |> List.map Path.GetFullPath
-    match solutions, projects with
-    | [], [] ->
-      logger.LogWarning "Couldnt find any solution or project"
-      { FsProjects = []; Projects = []; StartupFiles = [];
-        References = []; LibPaths = []; OtherArgs = []
-      }
-    | _ ->
-    
-    let toolsPath = Init.init (DirectoryInfo directory) None
-    let defaultLoader: IWorkspaceLoader = WorkspaceLoader.Create(toolsPath, [])
-
-    let projects =
-      solutions 
-      |> Seq.collect defaultLoader.LoadSln
-      |> Seq.append (defaultLoader.LoadProjects projects)
-
-    let fcsProjectOptions = List.ofSeq <| FCS.mapManyOptions projects
 
     let startupFiles =
       args |> List.choose (function | Use f -> Some (Path.GetFullPath f) | _ -> None )
@@ -64,13 +47,34 @@ let loadSolution (logger: ILogger) (args: Arguments list) =
       args |> List.collect (function | Lib l -> List.map Path.GetFullPath l | _ -> [] )
     let otherArgs = args |> List.collect (function | Other args -> args | _ -> [] )
 
-    { FsProjects = fcsProjectOptions
-      Projects = projects |> Seq.toList
-      StartupFiles = startupFiles
-      References = references
-      LibPaths = libPaths
-      OtherArgs = otherArgs
-    }
+    let blankSolution = 
+      { FsProjects = []
+        Projects = []
+        StartupFiles = startupFiles
+        References = references
+        LibPaths = libPaths
+        OtherArgs = otherArgs
+      }
+    match solutions, projects with
+    | [], [] ->
+      logger.LogWarning "Couldnt find any solution or project"
+      blankSolution
+    | _ ->
+    
+    let toolsPath = Init.init (DirectoryInfo directory) None
+    let defaultLoader: IWorkspaceLoader = WorkspaceLoader.Create(toolsPath, [])
+
+    let projects =
+      solutions 
+      |> Seq.collect defaultLoader.LoadSln
+      |> Seq.append (defaultLoader.LoadProjects projects)
+      |> Seq.toList
+
+    let fcsProjectOptions = List.ofSeq <| FCS.mapManyOptions projects
+
+    { blankSolution with
+        FsProjects = fcsProjectOptions
+        Projects = projects }
 
 
 let solutionToFsiArgs (logger: ILogger) useAsp sln =
