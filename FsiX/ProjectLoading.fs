@@ -33,7 +33,7 @@ let loadSolution (logger: ILogger) (args: Arguments list) =
     let solutions =
       match args |> List.choose (function | Sln s -> Some s | _ -> None) with
       | [] -> Directory.EnumerateFiles directory
-              |> Seq.filter (fun s -> s.EndsWith ".sln" or s.EndsWith ".slnx")
+              |> Seq.filter (fun s -> s.EndsWith ".sln" || s.EndsWith ".slnx")
               |> Seq.toList
       | s -> s |> List.map Path.GetFullPath
     let projects =
