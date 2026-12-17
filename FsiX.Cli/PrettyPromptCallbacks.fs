@@ -18,11 +18,17 @@ module AutoCompletionMapping =
       | TextTag.Function -> AnsiColor.Cyan
       | _ -> AnsiColor.White
 
+  open System.Collections.Immutable
+  open PrettyPrompt.Consoles
+  let commitRules =
+      ImmutableArray.Create(
+        CharacterSetModificationRule(
+          CharacterSetModificationKind.Add, ImmutableArray.Create<char>('.')))
   let mkSpan (builder: FormattedStringBuilder) (tag: TaggedText) =
       builder.Append(tag.Text, FormatSpan(0, tag.Text.Length, tagToColor tag.Tag))
   let mapCompletionItem (i: FsiX.Features.AutoCompletion.CompletionItem) = 
     match i.GetDescription with 
-    | None -> CompletionItem(replacementText=i.ReplacementText, displayText=i.DisplayText)
+    | None -> CompletionItem(replacementText=i.ReplacementText, displayText=i.DisplayText, commitCharacterRules = commitRules)
     | Some fn -> CompletionItem(replacementText=i.ReplacementText, displayText=i.DisplayText,
         getExtendedDescription=(
           konst () 
@@ -30,7 +36,7 @@ module AutoCompletionMapping =
           >> Seq.fold mkSpan (FormattedStringBuilder())
           >> _.ToFormattedString()
           >> Task.FromResult
-        )
+        ), commitCharacterRules = commitRules
       )
 
 

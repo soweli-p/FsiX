@@ -26,6 +26,10 @@ let loadConfiguration actor = task {
   let! promptConfig = actor.PostAndAsyncReply(fun r -> Command.GetBoundValue("promptConfig", r))
   match promptConfig with 
   | Some x when (x :? PrettyPrompt.PromptConfiguration) ->
+    let warmUpAutocomplete () = 
+      let text = "System.String."
+      actor.PostAndAsyncReply(fun r -> Autocomplete(text, text.Length, "", r)) |> Async.StartAsTask
+    let! _ = warmUpAutocomplete () 
     cliLogger.LogDebug "Done!"
     actor.Post Command.EnableStdout
     return x :?> PrettyPrompt.PromptConfiguration
