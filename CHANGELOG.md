@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [0.1.4] - 2026-12-17
+
+- Reduced input delay on startup.
+- Now autocompletion works better after `.` was typed.
+- Added support for `.slnx` solutions.
+- Fixed an error when fsix didn't use provided scripts when no solution/project was present.
+
 ## [0.1.3] - 2026-11-13
 
 ### Changed
