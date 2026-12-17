@@ -44,10 +44,10 @@
 
     <ItemGroup>
         <PackageReference Include="FSharpPlus" Version="1.8.0"/>
-        <PackageReference Include="PrettyPrompt" Version="4.1.1"/>
+        <PackageReference Include="PrettyPrompt" Version="6.0.5"/>
 
-        <PackageReference Include="StreamJsonRpc" Version="2.22.23" />
-        <PackageReference Include="Microsoft.NET.StringTools" Version="18.0.2" />
+        <PackageReference Include="StreamJsonRpc" Version="2.26.154" />
+        <PackageReference Include="Microsoft.NET.StringTools" Version="18.9.6" />
     </ItemGroup>
 
 </Project>
